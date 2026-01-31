@@ -1,0 +1,90 @@
+package main
+
+import (
+	"fmt"
+	"math/rand"
+	"time"
+)
+
+// Fungsi pembantu untuk mengecek apakah elemen ada di dalam slice
+func contains(slice []int, val int) bool {
+	for _, item := range slice {
+		if item == val {
+			return true
+		}
+	}
+	return false
+}
+
+func main() {
+	// Inisialisasi seed sesuai panduan teknis
+	rand.Seed(time.Now().UnixNano())
+
+	// ==========================================
+	// SOAL 1: Operasi Himpunan Kompleks
+	// Output yang diminta: N = 90
+	// ==========================================
+	fmt.Println("--- Soal 1: Operasi Himpunan ---")
+	N := 90
+	limit := N
+	
+	// Pembangkitan data otomatis untuk A, B, C
+	generateSet := func(size int) []int {
+		set := []int{}
+		for len(set) < size {
+			val := rand.Intn(limit) + 1
+			if !contains(set, val) {
+				set = append(set, val)
+			}
+		}
+		return set
+	}
+
+	A := generateSet(5)
+	B := generateSet(5)
+	C := generateSet(5)
+
+	fmt.Printf("Generating Sets... (N=%d)\n", N)
+	fmt.Printf("A: %v | B: %v | C: %v\n", A, B, C)
+
+	// Logika Manual R = ((A ⊕ B) \ C) U (A ∩ C)
+	
+	// 1. A ⊕ B (Symmetric Difference)
+	symDiff := []int{}
+	for _, v := range A {
+		if !contains(B, v) { symDiff = append(symDiff, v) }
+	}
+	for _, v := range B {
+		if !contains(A, v) { symDiff = append(symDiff, v) }
+	}
+
+	// 2. (A ⊕ B) \ C (Set Difference)
+	diff := []int{}
+	for _, v := range symDiff {
+		if !contains(C, v) { diff = append(diff, v) }
+	}
+
+	// 3. A ∩ C (Intersection)
+	inter := []int{}
+	for _, v := range A {
+		if contains(C, v) { inter = append(inter, v) }
+	}
+
+	// 4. R = diff U inter (Union)
+	R := append([]int{}, diff...)
+	for _, v := range inter {
+		if !contains(R, v) { R = append(R, v) }
+	}
+
+	// 5. Filter: Genap dan < (N/4)
+	filterVal := N / 4
+	finalResult := []int{}
+	for _, v := range R {
+		if v%2 == 0 && v < filterVal {
+			finalResult = append(finalResult, v)
+		}
+	}
+
+	fmt.Printf("Hasil Operasi R: %v\n", R)
+	fmt.Printf("Hasil Filter (Genap < %d): %v\n", filterVal, finalResult)
+	fmt.Printf("Total Elemen: %d\n\n", len(finalResult))
